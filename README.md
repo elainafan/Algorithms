@@ -123,6 +123,7 @@
 | 最小素因子预处理与质因数分解 | [Prime_factorization.cpp](C++/数学/Prime_factorization.cpp) | [Prime_factorization.py](Python/数学/Prime_factorization.py) |
 | 正因数列表预处理 | [Divisors.cpp](C++/数学/Divisors.cpp) | [Divisors.py](Python/数学/Divisors.py) |
 | 欧拉函数 | [Phi.cpp](C++/数学/Phi.cpp) | [Phi.py](Python/数学/Phi.py) |
+| 莫比乌斯函数（欧拉筛） | [Mobius.cpp](C++/数学/Mobius.cpp) | — |
 | 阶乘、逆阶乘与组合数 | [Combinatorics.cpp](C++/数学/Combinatorics.cpp) | [Combinatorics.py](Python/数学/Combinatorics.py) |
 | CRT / exCRT 与线性不定方程 | [CRT.cpp](C++/数学/CRT.cpp) | — |
 | 数论分块 / 整除分块 | [NumberTheoryBlock.cpp](C++/数学/NumberTheoryBlock.cpp) | — |

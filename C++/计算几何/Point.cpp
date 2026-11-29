@@ -171,3 +171,54 @@ auto rotate(const PointI& p, ld rad) -> Point {
 // rotate 的结果一般不是整数，因此返回 Point；整数版本使用 perp 进行 90° 旋转。
 
 // 用法：PointI p{x,y}；dist2(a,b) 查询距离平方；其余点积、叉积和判等接口与 Point 对应。
+
+// 极角排序，从正 x 轴开始逆时针，零向量在最前，同一射线上近点在前。
+template <typename T>
+auto polarLess(const T& a, const T& b) -> bool {
+    auto half = [](const T& v) { return v.y < 0 || (v.y == 0 && v.x < 0); };
+    bool ha = half(a), hb = half(b);
+    if (ha != hb) return ha < hb;
+
+    // 比较叉积的两项，整数乘积需在 i128 范围内。
+    auto l = a.x * b.y, r = a.y * b.x;
+    if (l != r) return l > r;
+    if constexpr (is_floating_point_v<decltype(l)>) {
+        // 浮点乘积舍入到同一值时，分开指数，并用 fma 取回尾数乘积的舍入误差。
+        auto product = [](auto x, auto y) {
+            int ex, ey, e;
+            auto mx = frexpl(x, &ex), my = frexpl(y, &ey);
+            auto z = mx * my, m = frexpl(z, &e);
+            auto err = ldexpl(fmal(mx, my, -z), -e);
+            int s = (z > 0) - (z < 0);
+            return tuple{s, s * (ex + ey + e), m, err};
+        };
+        auto x = product(a.x, b.y), y = product(a.y, b.x);
+        if (x != y) return x > y;
+    }
+    // 同向时上半平面按 (y,x) 递增，下半平面递减。
+    auto x = tie(a.y, a.x), y = tie(b.y, b.x);
+    return ha ? x > y : x < y;
+}
+
+// Point 和 PointI 均可用。polarSort(p) 绕原点排序，polarSort(p, o) 绕点 o 排序。
+// 排下标时，比较器里用 polarLess(p[i] - o, p[j] - o)。
+template <typename T>
+auto polarSort(vector<T>& p, T o = {}) -> void {
+    sort(all(p), [&](const T& a, const T& b) { return polarLess(a - o, b - o); });
+}
+
+// 比赛简版，p 是已读入的 vector<pll>，将下面这段贴进 solve()。
+// 从正 x 轴逆时针排序，极点最先，同一射线由近到远。叉积的两项需在 i128 范围内。
+/*
+const pll o{0, 0};  // 绕其他点排序时，改这里
+auto mid = tie(o.second, o.first);
+sort(all(p), [&](const pll& a, const pll& b) {
+    auto u = tie(a.second, a.first), v = tie(b.second, b.first);
+    bool ha = u < mid, hb = v < mid;  // 下半平面包含负 x 轴
+    if (ha != hb) return ha < hb;
+    i128 l = ((i128)a.first - o.first) * ((i128)b.second - o.second);
+    i128 r = ((i128)a.second - o.second) * ((i128)b.first - o.first);
+    if (l != r) return l > r;
+    return ha ? u > v : u < v;
+});
+*/
